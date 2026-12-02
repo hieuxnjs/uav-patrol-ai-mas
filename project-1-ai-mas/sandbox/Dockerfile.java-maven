@@ -1,0 +1,12 @@
+FROM eclipse-temurin:21-jdk-alpine
+
+RUN apk add --no-cache maven git bash python3 && \
+    addgroup -S sandbox && adduser -S -G sandbox sandbox && \
+    mkdir -p /home/sandbox/.m2/repository && chown -R sandbox:sandbox /home/sandbox/.m2
+
+ENV MAVEN_OPTS="-Dmaven.repo.local=/home/sandbox/.m2/repository -Dmaven.artifact.threads=2"
+
+WORKDIR /workspace
+USER sandbox
+
+ENTRYPOINT ["/bin/bash"]

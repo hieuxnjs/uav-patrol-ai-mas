@@ -1,0 +1,19 @@
+flowchart LR
+    A[validate_input] -->|valid| B[run_ba]
+    A -->|invalid| Z[END / FAILED]
+    B -->|needs_confirmation| C[wait_user_ba]
+    B -->|clear| D[run_architect]
+    C -->|confirmed| D
+    C -->|rejected| Z
+    D --> E[wait_arch_approval]
+    E -->|approved| F[run_developer]
+    E -->|rejected| Z
+    F -->|patch_ok| G[run_qa]
+    F -->|patch_error| H[run_repair]
+    G -->|pass| I[human_approval]
+    G -->|fail & count < 3| H
+    G -->|fail & count >= 3| Z
+    H --> G
+    I -->|approved| J[deploy_demo]
+    I -->|rejected| Z
+    J --> K[END / COMPLETED]

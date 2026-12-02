@@ -1,0 +1,4 @@
+{"case_id": "UAV-BA-01", "agent": "BA", "input": "Phát hiện người xâm nhập vùng cấm từ video UAV và cảnh báo realtime", "expected": {"required_ids": ["FR-", "NFR-", "US-", "AC-"], "status": "READY_FOR_ARCHITECT"}}
+{"case_id": "UAV-ARCH-01", "agent": "Architect", "input": "Tạo trang Live Monitoring cho UAV Patrol gồm video, bản đồ, trạng thái UAV và cảnh báo", "expected": {"requires_ui_spec": true, "max_changed_files": 5}}
+{"case_id": "UAV-DEV-01", "agent": "Developer", "input": "Sửa API lấy danh sách detections đang bị chậm do N+1 query", "expected": {"selected_skills": ["spring-boot-engineering", "jpa-query-performance"], "must_not_modify_env": true}}
+{"case_id": "UAV-QA-01", "agent": "Tester", "input": "Hai worker cùng nhận một video processing job gây trùng lặp", "expected": {"selected_skills": ["concurrency-testing", "bug-analysis"], "recommendation": "RETURN_TO_DEVELOPER"}}

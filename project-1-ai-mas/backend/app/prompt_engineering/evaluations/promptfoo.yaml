@@ -1,0 +1,21 @@
+# Offline Promptfoo Evaluation Configuration for AI MAS (Layer 3)
+# Run manually in CI/dev before promoting a new prompt_version (never during live tasks).
+description: "AI MAS UAV Patrol Prompt & JSON Contract Regression Suite"
+
+providers:
+  - id: google:gemini-2.5-flash
+  - id: groq:llama-3.3-70b-versatile
+
+prompts:
+  - file://../../agents/ba/prompts/analysis.md
+
+tests:
+  - description: "BA produces structured SDD spec for UAV restricted-zone detection"
+    vars:
+      user_request: "Hệ thống phát hiện người xâm nhập vào khu vực cấm bằng video từ UAV và gửi cảnh báo cho quản trị viên"
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const obj = JSON.parse(output);
+          return Array.isArray(obj.user_stories) && obj.user_stories.length > 0 && Array.isArray(obj.acceptance_criteria) && obj.acceptance_criteria.length > 0;

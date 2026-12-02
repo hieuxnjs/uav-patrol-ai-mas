@@ -1,0 +1,9 @@
+FROM node:20-alpine
+
+RUN apk add --no-cache git bash && \
+    addgroup -S sandbox && adduser -S -G sandbox sandbox
+
+WORKDIR /workspace
+USER sandbox
+
+ENTRYPOINT ["/bin/sh"]

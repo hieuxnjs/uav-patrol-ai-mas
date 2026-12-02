@@ -1,0 +1,10 @@
+{
+  "contract": "Architect -> Developer",
+  "message_type": "TASK_HANDOFF",
+  "required_payload_fields": ["artifact_type", "artifact_version", "allowed_files", "implementation_steps", "test_plan", "acceptance_criteria"],
+  "constraints": {
+    "follow_architecture": true,
+    "do_not_modify_api_contract_without_approval": true
+  },
+  "forbidden": ["raw_ba_prose", "unbounded_file_edits"]
+}

@@ -1,0 +1,10 @@
+{
+  "contract": "Developer / Tester -> Quality Gate",
+  "message_type": "REPAIR_REQUEST",
+  "required_payload_fields": ["artifact_type", "artifact_version", "category", "failure_summary", "bugs", "repair_hint", "recommendation"],
+  "constraints": {
+    "fix_only_reported_defects": true,
+    "do_not_disable_tests": true
+  },
+  "forbidden": ["tester_mutating_production_code", "speculative_pass_without_sandbox_report"]
+}

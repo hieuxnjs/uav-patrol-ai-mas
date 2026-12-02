@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+
+RUN groupadd -r sandbox && useradd -r -g sandbox sandbox && \
+    pip install --no-cache-dir pytest
+
+WORKDIR /workspace
+USER sandbox
+
+ENTRYPOINT ["/bin/bash"]

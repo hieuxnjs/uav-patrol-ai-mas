@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BARequirementsSpecification",
+  "type": "object",
+  "required": ["status", "summary", "functional_requirements", "non_functional_requirements"],
+  "properties": {
+    "status": {"type": "string", "enum": ["READY_FOR_ARCHITECT", "NEEDS_CLARIFICATION"]},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "functional_requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^FR-[0-9]+$"},
+          "description": {"type": "string", "minLength": 1},
+          "priority": {"type": "string", "enum": ["P0", "P1", "P2"]}
+        }
+      }
+    },
+    "non_functional_requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^NFR-[0-9]+$"},
+          "description": {"type": "string", "minLength": 1},
+          "priority": {"type": "string", "enum": ["P0", "P1", "P2"]}
+        }
+      }
+    },
+    "open_questions": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "out_of_scope": {"type": "array", "items": {"type": "string"}}
+  }
+}

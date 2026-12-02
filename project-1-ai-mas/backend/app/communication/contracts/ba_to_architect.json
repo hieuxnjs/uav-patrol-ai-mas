@@ -1,0 +1,10 @@
+{
+  "contract": "BA -> Architect",
+  "message_type": "TASK_HANDOFF",
+  "required_payload_fields": ["artifact_type", "artifact_version", "summary", "user_stories", "acceptance_criteria"],
+  "constraints": {
+    "must_follow_requirements": true,
+    "do_not_invent_missing_requirements": true
+  },
+  "forbidden": ["raw_conversation_history", "implementation_class_design", "code_diff"]
+}

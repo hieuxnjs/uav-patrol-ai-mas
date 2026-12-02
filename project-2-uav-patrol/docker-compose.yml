@@ -1,0 +1,27 @@
+# Khung Docker Compose mẫu cho Project 2 — UAV Patrol (bám sát PDF 1)
+# Các service sẽ được kích hoạt dần khi Project 1 sinh code vào từng module của Project 2.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: uav-patrol-mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-uav_patrol}
+      MYSQL_USER: ${MYSQL_USER:-uav}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-uav}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - uav_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # backend:        # Java Spring Boot (:8080, /health, /api/v1/*, /ws/*)
+  # vision-worker:  # Python Simulator + Adapter cho AI Model 1 & AI Model 2
+  # dashboard:      # React + Leaflet/OSM + Video + Telemetry + MAS Panel (:3000)
+
+volumes:
+  uav_mysql_data:
