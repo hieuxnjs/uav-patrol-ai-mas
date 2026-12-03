@@ -16,17 +16,20 @@ from app.services.design_system_service import DesignSystemService
 class DeveloperAgent(BaseAgent):
     agent_name = "Developer"
     model_alias = "developer"
-    prompt_version = "developer-v1"
+    prompt_version = "developer-v2"
     max_output_tokens = 1500
 
     def _collect_allowed_file_contents(
-        self, workspace_path: Path, allowed_files: list[str], end_line: int = 220
+        self, workspace_path: Path, allowed_files: list[str], end_line: int = 220, is_fe: bool = False
     ) -> str:
         tools = SafeWorkspaceTools(workspace_path)
         chunks: list[str] = []
         for rel in allowed_files[:8]:
+            limit = end_line
+            if is_fe and (rel.endswith((".json", ".css")) or "/types/" in f"/{rel}" or rel.endswith("api.ts")):
+                limit = min(end_line, 120)
             try:
-                content = tools.read_file(rel, start_line=1, end_line=end_line)
+                content = tools.read_file(rel, start_line=1, end_line=limit)
                 chunks.append(f"=== FILE: {rel} ===\n{content}")
             except FileNotFoundError:
                 chunks.append(f"=== FILE: {rel} (NEW FILE) ===")
@@ -52,7 +55,7 @@ class DeveloperAgent(BaseAgent):
         allowed_files = architecture_artifact.get("allowed_files", [])
         is_fe = self._is_fe_context(architecture_artifact, allowed_files)
         file_contents = self._collect_allowed_file_contents(
-            workspace_path, allowed_files, end_line=150 if is_fe else 220
+            workspace_path, allowed_files, end_line=160 if is_fe else 220, is_fe=is_fe
         )
 
         fe_block = ""
@@ -62,7 +65,14 @@ class DeveloperAgent(BaseAgent):
             tw_design = DesignSystemService.load_skill_body("tailwind-design-system", max_chars=2100)
             ui_spec = architecture_artifact.get("ui_spec")
             ui_spec_line = f"UI Design Spec: {json.dumps(ui_spec, ensure_ascii=False)}\n" if ui_spec else ""
-            fe_block = f"{ui_spec_line}[FRONTEND DESIGN SKILL]\n{fe_design}\n[TAILWIND DESIGN SKILL]\n{tw_design}\n"
+            page_name = (ui_spec or {}).get("page") or DesignSystemService.detect_page_name(
+                architecture_artifact.get("design_summary", "")
+            )
+            screen_guide = f"Screen Layout Guide ({page_name}): {DesignSystemService.resolve_screen_guidance(page_name)}\n"
+            fe_block = (
+                f"{ui_spec_line}{screen_guide}"
+                f"[FRONTEND DESIGN SKILL]\n{fe_design}\n[TAILWIND DESIGN SKILL]\n{tw_design}\n"
+            )
         elif BackendSkillService.is_java_backend_task(file_tree=allowed_files):
             chosen_be = list(architecture_artifact.get("backend_skills") or [])[:2]
             if not chosen_be:
@@ -86,7 +96,7 @@ class DeveloperAgent(BaseAgent):
                 "changed_files": ["path/to/file"],
                 "summary": "Short description of patch",
                 "assumptions": [],
-                "commands_to_test": ["maven_test"],
+                "commands_to_test": ["frontend_build"] if is_fe else ["maven_test"],
                 "missing_information": [],
             },
             ensure_ascii=False,
@@ -156,7 +166,7 @@ class DeveloperAgent(BaseAgent):
                 "changed_files": ["path/to/file"],
                 "summary": "Targeted fix for QA failure",
                 "assumptions": [],
-                "commands_to_test": ["maven_test"],
+                "commands_to_test": ["frontend_build"] if is_fe else ["maven_test"],
                 "missing_information": [],
             },
             ensure_ascii=False,

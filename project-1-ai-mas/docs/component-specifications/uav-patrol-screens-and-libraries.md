@@ -1,6 +1,6 @@
 # Đặc tả Màn hình & Thư viện UI — Project 2 (UAV Patrol)
 
-> Tài liệu này ánh xạ **Nhóm B – UI Component Libraries** (`shadcn/ui`, `Apache ECharts`, `MapLibre GL JS`, `Playwright`) vào 6 màn hình cốt lõi của **UAV Command & Monitoring Center**, làm chuẩn đầu vào cho `BA`, `Architect`, `Developer` và `QA` Agent trong `ai-mas`.
+> Tài liệu này ánh xạ **Nhóm B – UI Component Libraries** (`shadcn/ui`, `Apache ECharts`, `Leaflet + OpenStreetMap` theo PDF 2, `MapLibre GL JS` tùy chọn mở rộng 3D, `Playwright`) vào 6 màn hình cốt lõi của **UAV Command & Monitoring Center**, làm chuẩn đầu vào cho `BA`, `Architect`, `Developer` và `QA` Agent trong `ai-mas`.
 
 ---
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **shadcn/ui** | `shadcn-ui/ui` | Nền tảng UI primitives (`Button`, `Badge`, `Card`, `Dialog`, `AlertDialog`, `Table`, `Tabs`, `Select`, `Sheet`, `Tooltip`, `Skeleton`) | Kết hợp `CVA` (`class-variance-authority`) + `cn()`. Luôn đặt component tái sử dụng tại `src/components/ui/` hoặc `src/components/<domain>/`. |
 | **Apache ECharts** | `apache/echarts` | Biểu đồ thống kê phát hiện, tần suất cảnh báo theo thời gian, trạng thái nhiệm vụ tuần tra | Dùng dark palette (`#2563EB`, `#06B6D4`, `#F59E0B`, `#EF4444`), bọc `ResizeObserver`, bắt buộc `chart.dispose()` khi unmount. |
-| **MapLibre GL JS** | `maplibre/maplibre-gl-js` | Bản đồ khu vực tuần tra, marker UAV realtime, vẽ vùng giới hạn (geofence / no-fly zone) và tuyến bay | Container phải có `min-h-[360px] h-full w-full`; bắt buộc `map.remove()` khi unmount; marker UAV hiển thị hướng bay + trạng thái dual-encoded. |
+| **Leaflet + OpenStreetMap** (`MapLibre GL JS` tùy chọn) | `Leaflet/Leaflet` | Bản đồ khu vực tuần tra 2D (PDF 2), marker UAV realtime, waypoint kéo thả, vùng giới hạn (geofence) | Container phải có `min-h-[360px] h-full w-full`; bắt buộc `map.remove()` khi unmount; marker UAV hiển thị hướng bay + trạng thái dual-encoded. |
 | **Playwright** | Visual & E2E QA | Chụp screenshot (`1440x900`, `1024x768`), kiểm tra DOM, console errors, WebSocket offline state | Chạy trong bước QA sau khi `tsc` và `vite build` pass. |
 
 ---

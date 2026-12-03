@@ -45,12 +45,10 @@ def redact_secrets(text: str) -> str:
         return text
     settings = get_settings()
     redacted = text
-    for secret in (
-        settings.gemini_api_key,
-        settings.groq_api_key,
-        settings.openrouter_api_key,
-        settings.secret_key,
-    ):
+    secrets: list[str] = [settings.secret_key]
+    for provider in ("gemini", "groq", "openrouter", "github"):
+        secrets.extend(settings.get_provider_keys(provider))
+    for secret in secrets:
         if secret and len(secret) > 4:
             redacted = redacted.replace(secret, "***REDACTED***")
     return redacted

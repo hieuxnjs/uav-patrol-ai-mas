@@ -89,9 +89,19 @@ export const ProjectsPage: React.FC<{ onSelectProject: (id: string) => void }> =
             </label>
             <label>
               Language
-              <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-                <option value="java">Java (Maven)</option>
-                <option value="python">Python (pytest)</option>
+              <select
+                value={language}
+                onChange={(e) => {
+                  const nextLang = e.target.value;
+                  setLanguage(nextLang);
+                  if (nextLang === "java") setFramework("spring-boot");
+                  else if (nextLang === "typescript") setFramework("react");
+                  else if (nextLang === "python") setFramework("fastapi");
+                }}
+              >
+                <option value="java">Java (Maven / Spring Boot)</option>
+                <option value="typescript">TypeScript (React / Vite)</option>
+                <option value="python">Python (pytest / FastAPI)</option>
               </select>
             </label>
           </div>

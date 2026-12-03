@@ -111,11 +111,52 @@ def collect_playwright_summary(workspace_path: Path) -> dict[str, Any]:
     }
 
 
+def collect_k6_summary(workspace_path: Path) -> dict[str, Any]:
+    """Parse k6 JSON summary export (`target/k6-summary.json`) if present."""
+    k6_path = workspace_path / "target" / "k6-summary.json"
+    if not k6_path.exists():
+        return {}
+    try:
+        data = json.loads(k6_path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+    metrics = data.get("metrics") or {}
+    total = passed = failed = 0
+    failed_cases: list[dict[str, Any]] = []
+    for metric_name, m in metrics.items():
+        thresholds = m.get("thresholds") or {}
+        for expr, res in thresholds.items():
+            total += 1
+            if res.get("ok", True):
+                passed += 1
+            else:
+                failed += 1
+                failed_cases.append(
+                    {
+                        "test": f"k6.{metric_name}",
+                        "category": "performance_threshold",
+                        "message": f"Threshold '{expr}' failed (values={m.get('values', {})})"[:400],
+                        "relevant_stack_lines": [],
+                    }
+                )
+    return {
+        "total": total,
+        "passed": passed,
+        "failed": failed,
+        "skipped": 0,
+        "failures": failed_cases[:10],
+    }
+
+
 def collect_test_summary(workspace_path: Path) -> dict[str, Any]:
     junit = collect_junit_summary(workspace_path)
     if junit:
         return junit
-    return collect_playwright_summary(workspace_path)
+    pw = collect_playwright_summary(workspace_path)
+    if pw:
+        return pw
+    return collect_k6_summary(workspace_path)
 
 
 class DockerSandboxRunner(SandboxRunner):

@@ -92,6 +92,17 @@ export const TaskDetailPage: React.FC<{ taskId: string; onBack: () => void }> = 
         <div className="card gate-card">
           <h3>Gate 1: Confirm BA Requirements</h3>
           <p className="muted">Review User Stories, Acceptance Criteria, and Open Questions before Architect runs.</p>
+          {Array.isArray(baArtifact?.content_json?.open_questions) &&
+            (baArtifact.content_json.open_questions as string[]).length > 0 && (
+              <div className="alert-info">
+                <strong>Clarifications needed ({String(baArtifact.content_json.status || "OPEN_QUESTIONS")}):</strong>
+                <ul>
+                  {(baArtifact.content_json.open_questions as string[]).map((q, i) => (
+                    <li key={i}>{q}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           <textarea
             placeholder="Optional clarifications or answers to open_questions..."
             value={comment}

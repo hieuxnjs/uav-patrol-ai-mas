@@ -27,8 +27,8 @@ def extract_error_excerpt(stdout: str, stderr: str, max_lines: int = 40) -> str:
 class QAAgent(BaseAgent):
     agent_name = "QA"
     model_alias = "qa"
-    prompt_version = "qa-v1"
-    max_output_tokens = 700
+    prompt_version = "qa-v2"
+    max_output_tokens = 900
 
     def __init__(self, gateway, sandbox_runner: SandboxRunner):
         super().__init__(gateway)

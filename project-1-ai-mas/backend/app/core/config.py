@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -41,9 +42,22 @@ class Settings(BaseSettings):
 
     # Provider credentials (server-side only; never serialized to API/logs)
     gemini_api_key: str = ""
+    gemini_api_keys: str = ""
+    gemini_key_1: str = ""
+    gemini_key_2: str = ""
+    gemini_key_3: str = ""
+    gemini_key_4: str = ""
+    gemini_key_5: str = ""
     github_models_token: str = ""
     groq_api_key: str = ""
+    groq_api_keys: str = ""
+    groq_key_1: str = ""
+    groq_key_2: str = ""
+    groq_key_3: str = ""
+    groq_key_4: str = ""
+    groq_key_5: str = ""
     openrouter_api_key: str = ""
+    openrouter_api_keys: str = ""
     ollama_base_url: str = "http://localhost:11434"
 
     # Configurable free-tier model aliases
@@ -88,6 +102,41 @@ class Settings(BaseSettings):
     @property
     def workspaces_path(self) -> Path:
         return Path(self.workspaces_root).resolve()
+
+    def get_provider_keys(self, provider: str) -> list[str]:
+        """Collect deduplicated API keys for a provider from single, CSV, and numbered env vars."""
+        p = provider.lower().strip()
+        raw_candidates: list[str] = []
+        if p == "gemini":
+            raw_candidates.extend(
+                [self.gemini_api_key, self.gemini_key_1, self.gemini_key_2, self.gemini_key_3, self.gemini_key_4, self.gemini_key_5]
+            )
+            raw_candidates.extend(k.strip() for k in self.gemini_api_keys.split(",") if k.strip())
+            for i in range(1, 11):
+                raw_candidates.append(os.getenv(f"GEMINI_KEY_{i}", ""))
+        elif p == "groq":
+            raw_candidates.extend(
+                [self.groq_api_key, self.groq_key_1, self.groq_key_2, self.groq_key_3, self.groq_key_4, self.groq_key_5]
+            )
+            raw_candidates.extend(k.strip() for k in self.groq_api_keys.split(",") if k.strip())
+            for i in range(1, 11):
+                raw_candidates.append(os.getenv(f"GROQ_KEY_{i}", ""))
+        elif p == "openrouter":
+            raw_candidates.append(self.openrouter_api_key)
+            raw_candidates.extend(k.strip() for k in self.openrouter_api_keys.split(",") if k.strip())
+            for i in range(1, 11):
+                raw_candidates.append(os.getenv(f"OPENROUTER_KEY_{i}", ""))
+        elif p == "github":
+            raw_candidates.append(self.github_models_token)
+
+        seen: set[str] = set()
+        result: list[str] = []
+        for item in raw_candidates:
+            cleaned = item.strip()
+            if cleaned and cleaned not in seen:
+                seen.add(cleaned)
+                result.append(cleaned)
+        return result
 
 
 @lru_cache

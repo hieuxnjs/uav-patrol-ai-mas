@@ -22,8 +22,19 @@ export const TestReport: React.FC<{ runs: TestRunRecord[] }> = ({ runs }) => {
         <span>Command: <code>{latest.command}</code></span>
         <span>Duration: {latest.duration_ms} ms</span>
         <span>Total: {counts.total} | Passed: {counts.passed} | Failed: {counts.failed}</span>
+        {r.recommendation && <span>Recommendation: <code>{r.recommendation}</code></span>}
       </div>
       {r.failure_summary && <div className="alert-danger">{r.failure_summary}</div>}
+      {r.bugs && r.bugs.length > 0 && (
+        <div className="failures-list">
+          {r.bugs.map((b, idx) => (
+            <div key={idx} className="failure-item">
+              <strong>[{b.severity}] {b.bug_id}</strong> ({b.category}): {b.description}
+              {b.suggested_area && <div className="muted small">Suggested area: <code>{b.suggested_area}</code></div>}
+            </div>
+          ))}
+        </div>
+      )}
       {r.repair_hint && (
         <div className="alert-info">
           <strong>Repair hint:</strong> {r.repair_hint}

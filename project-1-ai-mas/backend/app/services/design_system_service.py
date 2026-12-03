@@ -149,6 +149,19 @@ class DesignSystemService:
         return json.dumps(cls.resolve_preset(text), ensure_ascii=False, separators=(",", ":"))
 
     @staticmethod
+    def resolve_screen_guidance(page_name: str) -> str:
+        """Compact 1-line screen layout & safety guidance distilled from docs/component-specifications."""
+        guidance = {
+            "Overview": "KPI bar <=88px top + Leaflet fleet map preview + ECharts alert summary + ActiveMissionTable.",
+            "LiveMonitoring": "12-col split: col-span-8 (>=65%) LiveVideoPanel + Leaflet PatrolMap; col-span-4 UavStatusCard (AlertDialog on RTH/Abort) + AlertPanel (Ack/Resolve confirm) + DetectionEventList.",
+            "MissionManagement": "Filter bar + MissionTable + MissionDetailDrawer(Sheet) with WaypointsPreview; AlertDialog confirm on create/cancel/pause.",
+            "DetectionEvents": "Filter bar (type/confidence/UAV) + DetectionEventTable + FrameSnapshotModal(Dialog) with bbox & mini map.",
+            "AlertCenter": "Severity tabs(ALL/CRITICAL/WARNING/RESOLVED) + AlertQueueList + AlertActionConfirmDialog + audit trail.",
+            "Analytics": "DateRangeToolbar + ECharts DetectionTrendChart, AlertFrequencyChart, UavEfficiencyChart (ResizeObserver + dispose).",
+        }
+        return guidance.get(page_name, guidance["Overview"])
+
+    @staticmethod
     def filter_file_tree(file_tree: list[str], is_frontend: bool = False, limit: int = 100) -> list[str]:
         """Remove noisy build/lock paths and prioritize src/ files for frontend tasks."""
         cleaned = [

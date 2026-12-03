@@ -75,6 +75,14 @@ export interface TestRunRecord {
     category?: string;
     tests?: { total: number; passed: number; failed: number; skipped: number };
     failures?: Array<{ test: string; category: string; message: string; relevant_stack_lines?: string[] }>;
+    bugs?: Array<{
+      bug_id: string;
+      severity: string;
+      category: string;
+      description: string;
+      suggested_area?: string;
+    }>;
+    recommendation?: string;
     failure_summary?: string;
     repair_hint?: string;
     evidence?: string;
